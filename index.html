@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>StatsPro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0c0c0c;
+    color: white;
+}
+
+header {
+    background: #111;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    border-bottom: 2px solid #00aaff;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #00aaff;
+    cursor: pointer;
+}
+
+.card {
+    background: #111;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+img {
+    width: 140px;
+    border-radius: 10px;
+}
+
+.logo {
+    width: 60px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>StatsPro</header>
+
+<div class="container">
+<input id="nome" placeholder="Nome do jogador">
+<select id="esporte">
+<option value="nba">NBA</option>
+<option value="futebol">Futebol</option>
+</select>
+
+<button onclick="buscar()">Buscar</button>
+
+<div id="resultado"></div>
+</div>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>StatsPro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0c0c0c;
+    color: white;
+}
+
+header {
+    background: #111;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    border-bottom: 2px solid #00aaff;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #00aaff;
+    cursor: pointer;
+}
+
+.card {
+    background: #111;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+img {
+    width: 140px;
+    border-radius: 10px;
+}
+
+.logo {
+    width: 60px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>StatsPro</header>
+
+<div class="container">
+<input id="nome" placeholder="Nome do jogador">
+<select id="esporte">
+<option value="nba">NBA</option>
+<option value="futebol">Futebol</option>
+</select>
+
+<button onclick="buscar()">Buscar</button>
+
+<div id="resultado"></div>
+</div>
+
+<script>
+
+const API_FOOTBALL_KEY = "d65263A45e53A10899FBDC0A335B9D4B";
+
+async function buscar() {
+
+let nome = document.getElementById("nome").value;
+let esporte = document.getElementById("esporte").value;
+let res = document.getElementById("resultado");
+
+res.innerHTML = "Carregando...";
+
+/* ================= NBA ================= */
+if (esporte === "nba") {
+
+let r = await fetch(`https://api.balldontlie.io/v1/players?search=${nome}`);
+let data = await r.json();
+
+if (data.data.length === 0) {
+res.innerHTML = "Jogador não encontrado";
+return;
+}
+
+let j = data.data[0];
+
+// FOTO NBA
+let foto = `https://cdn.nba.com/headshots/nba/latest/1040x760/${j.id}.png`;
+
+let stats = await fetch(`https://api.balldontlie.io/v1/season_averages?player_ids[]=${j.id}`);
+let sdata = await stats.json();
+
+let s = sdata.data[0] || {};
+
+res.innerHTML = `
+<div class="card">
+<img src="${foto}">
+<h3>${j.first_name} ${j.last_name}</h3>
+<p>Pontos: ${s.pts ?? 0}</p>
+<p>Assistências: ${s.ast ?? 0}</p>
+<p>Rebotes: ${s.reb ?? 0}</p>
+</div>
+`;
+}
+
+/* ================= FUTEBOL ================= */
+if (esporte === "futebol") {
+
+let r = await fetch(
+`https://v3.football.api-sports.io/players?search=${nome}&season=2023`,
+{ headers: { "x-apisports-key": API_FOOTBALL_KEY } }
+);
+
+let data = await r.json();
+
+if (!data.response || data.response.length === 0) {
+res.innerHTML = "Jogador não encontrado";
+return;
+}
+
+let j = data.response[0];
+let info = j.player;
+let st = j.statistics[0];
+
+res.innerHTML = `
+<div class="card">
+<img src="${info.photo}">
+<h3>${info.name}</h3>
+
+<img class="logo" src="${st.team.logo}">
+
+<p>Idade: ${info.age}</p>
+<p>Time: ${st.team.name}</p>
+<p>Posição: ${st.games.position}</p>
+<p>Gols: ${st.goals.total ?? 0}</p>
+<p>Assistências: ${st.goals.assists ?? 0}</p>
+</div>
+`;
+}
+
+}
+
+</script>
+
+</body>
+</html>
+
+
